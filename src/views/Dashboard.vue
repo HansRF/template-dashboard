@@ -1,10 +1,6 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import Card from '@/components/ui/Card.vue'
-import CardHeader from '@/components/ui/CardHeader.vue'
-import CardTitle from '@/components/ui/CardTitle.vue'
-import CardContent from '@/components/ui/CardContent.vue'
-import { Users, Building2, TrendingUp, DollarSign } from 'lucide-vue-next'
 import { Line } from 'vue-chartjs'
 import {
   Chart as ChartJS,
@@ -12,34 +8,129 @@ import {
   LinearScale,
   PointElement,
   LineElement,
-  Title,
   Tooltip,
-  Legend,
   Filler,
   type ChartData,
   type ChartOptions
 } from 'chart.js'
+import {
+  ArrowDownRight,
+  ArrowUpRight,
+  Building2,
+  CalendarDays,
+  Check,
+  Clock3,
+  DollarSign,
+  MoreHorizontal,
+  Plus,
+  TrendingUp,
+  Users
+} from 'lucide-vue-next'
 
-ChartJS.register(
-  CategoryScale,
-  LinearScale,
-  PointElement,
-  LineElement,
-  Title,
-  Tooltip,
-  Legend,
-  Filler
-)
+ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Tooltip, Filler)
+
+const metrics = [
+  {
+    label: 'Total contacts',
+    value: '1,284',
+    change: '+12.8%',
+    comparison: 'vs. last month',
+    icon: Users,
+    positive: true,
+    iconStyle: 'bg-blue-50 text-blue-600'
+  },
+  {
+    label: 'Companies',
+    value: '486',
+    change: '+8.2%',
+    comparison: 'vs. last month',
+    icon: Building2,
+    positive: true,
+    iconStyle: 'bg-violet-50 text-violet-600'
+  },
+  {
+    label: 'Active deals',
+    value: '32',
+    change: '+4.6%',
+    comparison: 'vs. last month',
+    icon: TrendingUp,
+    positive: true,
+    iconStyle: 'bg-amber-50 text-amber-600'
+  },
+  {
+    label: 'Total revenue',
+    value: '$48,294',
+    change: '-2.4%',
+    comparison: 'vs. last month',
+    icon: DollarSign,
+    positive: false,
+    iconStyle: 'bg-emerald-50 text-emerald-700'
+  }
+]
+
+const activities = [
+  {
+    initials: 'AM',
+    name: 'Alex Morgan',
+    action: 'created a new deal',
+    detail: 'Website redesign · $8,400',
+    time: '10 minutes ago',
+    color: 'bg-blue-100 text-blue-700'
+  },
+  {
+    initials: 'JD',
+    name: 'Jamie Davis',
+    action: 'joined the team',
+    detail: 'Sales department',
+    time: '1 hour ago',
+    color: 'bg-violet-100 text-violet-700'
+  },
+  {
+    initials: 'SK',
+    name: 'Sam Kim',
+    action: 'completed a task',
+    detail: 'Follow up with Acme Inc.',
+    time: '3 hours ago',
+    color: 'bg-amber-100 text-amber-700'
+  }
+]
+
+const upcomingTasks = ref([
+  { title: 'Follow up with Olivia', detail: 'Acme Inc. · 10:30 AM', done: false },
+  { title: 'Send project proposal', detail: 'Brightside Studio · 1:00 PM', done: false },
+  { title: 'Review monthly report', detail: 'Internal · 3:30 PM', done: true }
+])
+
+const pipeline = [
+  { name: 'Qualified', amount: '$24,800', count: 12, width: '78%', color: 'bg-emerald-500' },
+  { name: 'Proposal', amount: '$16,400', count: 8, width: '58%', color: 'bg-blue-500' },
+  { name: 'Negotiation', amount: '$9,600', count: 5, width: '38%', color: 'bg-amber-500' },
+  { name: 'Closing', amount: '$6,200', count: 3, width: '24%', color: 'bg-violet-500' }
+]
 
 const revenueData = computed<ChartData<'line'>>(() => ({
-  labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+  labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
   datasets: [
     {
       label: 'Revenue',
-      data: [185000, 198000, 192000, 225000, 210000, 234567],
-      borderColor: 'rgb(66, 184, 131)',
-      backgroundColor: 'rgba(66, 184, 131, 0.1)',
-      tension: 0.4,
+      data: [24, 31, 28, 38, 34, 45, 41, 52, 48, 61, 56, 72],
+      borderColor: '#14946b',
+      backgroundColor: (context) => {
+        const chart = context.chart
+        const { ctx, chartArea } = chart
+        if (!chartArea) return 'rgba(20, 148, 107, 0.08)'
+        const gradient = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom)
+        gradient.addColorStop(0, 'rgba(20, 148, 107, 0.18)')
+        gradient.addColorStop(1, 'rgba(20, 148, 107, 0)')
+        return gradient
+      },
+      borderWidth: 2.5,
+      pointRadius: 0,
+      pointHoverRadius: 5,
+      pointHoverBackgroundColor: '#14946b',
+      pointHoverBorderColor: '#fff',
+      pointHoverBorderWidth: 3,
+      tension: 0.38,
       fill: true
     }
   ]
@@ -48,24 +139,34 @@ const revenueData = computed<ChartData<'line'>>(() => ({
 const revenueOptions = computed<ChartOptions<'line'>>(() => ({
   responsive: true,
   maintainAspectRatio: false,
+  interaction: { intersect: false, mode: 'index' },
   plugins: {
-    legend: {
-      display: false
-    },
+    legend: { display: false },
     tooltip: {
+      backgroundColor: '#17211d',
+      padding: 10,
+      displayColors: false,
       callbacks: {
-        label: (context) => {
-          const value = context.parsed.y
-          return `Revenue: $${(value / 1000).toFixed(0)}k`
-        }
+        label: (context) => `$${context.parsed.y}k`
       }
     }
   },
   scales: {
+    x: {
+      grid: { display: false },
+      border: { display: false },
+      ticks: { color: '#94a3b8', font: { size: 11 } }
+    },
     y: {
-      beginAtZero: true,
+      min: 0,
+      max: 80,
+      border: { display: false, dash: [4, 4] },
+      grid: { color: '#eef2f5' },
       ticks: {
-        callback: (value) => `$${(Number(value) / 1000).toFixed(0)}k`
+        stepSize: 20,
+        color: '#94a3b8',
+        font: { size: 11 },
+        callback: (value) => `$${value}k`
       }
     }
   }
@@ -74,133 +175,174 @@ const revenueOptions = computed<ChartOptions<'line'>>(() => ({
 
 <template>
   <div class="space-y-6">
-    <div>
-      <h1 class="text-xl font-bold tracking-tight">Dashboard</h1>
-      <p class="text-muted-foreground">Welcome to your new CRM dashboard</p>
-    </div>
+    <header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <p class="text-xs font-medium text-slate-400 mb-1">Workspace / Overview</p>
+        <h1 class="text-2xl font-bold tracking-tight text-slate-900">Good morning, John <span aria-hidden="true">👋</span></h1>
+        <p class="mt-1 text-sm text-slate-500">Here’s what’s happening with your business today.</p>
+      </div>
+      <div class="flex items-center gap-2 self-start sm:self-auto">
+        <div class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-600 shadow-sm">
+          <CalendarDays :size="15" class="text-slate-400" />
+          Last 30 days
+        </div>
+        <button class="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm shadow-emerald-900/10 transition hover:bg-emerald-700">
+          <Plus :size="15" />
+          Add new
+        </button>
+      </div>
+    </header>
 
-    <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-      <Card>
-        <CardHeader class="flex flex-row items-center justify-between pb-2">
-          <CardTitle class="text-sm font-medium">Total Contacts</CardTitle>
-          <Users class="h-4 w-4 text-muted-foreground" />
-        </CardHeader>
-        <CardContent>
-          <div class="text-2xl font-bold">1,234</div>
-          <p class="text-xs text-muted-foreground">+12% from last month</p>
-        </CardContent>
+    <section aria-label="Business metrics" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <Card
+        v-for="metric in metrics"
+        :key="metric.label"
+        class="rounded-xl border-slate-200/80 shadow-sm shadow-slate-900/[0.025] transition hover:-translate-y-0.5 hover:shadow-md"
+      >
+        <div class="p-5">
+          <div class="flex items-center justify-between">
+            <p class="text-sm font-medium text-slate-500">{{ metric.label }}</p>
+            <div class="flex h-9 w-9 items-center justify-center rounded-lg" :class="metric.iconStyle">
+              <component :is="metric.icon" :size="18" />
+            </div>
+          </div>
+          <div class="mt-4 flex items-end justify-between gap-2">
+            <p class="text-2xl font-bold tracking-tight text-slate-900">{{ metric.value }}</p>
+            <span
+              class="mb-0.5 inline-flex items-center gap-0.5 text-xs font-semibold"
+              :class="metric.positive ? 'text-emerald-600' : 'text-rose-600'"
+            >
+              <ArrowUpRight v-if="metric.positive" :size="14" />
+              <ArrowDownRight v-else :size="14" />
+              {{ metric.change }}
+            </span>
+          </div>
+          <p class="mt-1 text-xs text-slate-400">{{ metric.comparison }}</p>
+        </div>
       </Card>
+    </section>
 
-      <Card>
-        <CardHeader class="flex flex-row items-center justify-between pb-2">
-          <CardTitle class="text-sm font-medium">Companies</CardTitle>
-          <Building2 class="h-4 w-4 text-muted-foreground" />
-        </CardHeader>
-        <CardContent>
-          <div class="text-2xl font-bold">456</div>
-          <p class="text-xs text-muted-foreground">+8% from last month</p>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader class="flex flex-row items-center justify-between pb-2">
-          <CardTitle class="text-sm font-medium">Active Deals</CardTitle>
-          <TrendingUp class="h-4 w-4 text-muted-foreground" />
-        </CardHeader>
-        <CardContent>
-          <div class="text-2xl font-bold">89</div>
-          <p class="text-xs text-muted-foreground">+23% from last month</p>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader class="flex flex-row items-center justify-between pb-2">
-          <CardTitle class="text-sm font-medium">Revenue</CardTitle>
-          <DollarSign class="h-4 w-4 text-muted-foreground" />
-        </CardHeader>
-        <CardContent>
-          <div class="text-2xl font-bold">$234,567</div>
-          <p class="text-xs text-muted-foreground">+18% from last month</p>
-        </CardContent>
-      </Card>
-    </div>
-
-    <Card>
-      <CardHeader>
-        <CardTitle>Revenue Trend</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <div class="h-[300px]">
+    <section class="grid gap-5 xl:grid-cols-3">
+      <Card class="rounded-xl border-slate-200/80 shadow-sm shadow-slate-900/[0.025] xl:col-span-2">
+        <div class="flex flex-wrap items-start justify-between gap-3 px-5 pt-5 sm:px-6">
+          <div>
+            <h2 class="text-sm font-semibold text-slate-900">Revenue overview</h2>
+            <p class="mt-1 text-xs text-slate-500">Your revenue performance throughout the year</p>
+          </div>
+          <button class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Revenue chart options">
+            <MoreHorizontal :size="19" />
+          </button>
+        </div>
+        <div class="flex items-baseline gap-2 px-5 pt-5 sm:px-6">
+          <span class="text-3xl font-bold tracking-tight text-slate-900">$72,840</span>
+          <span class="inline-flex items-center gap-0.5 text-xs font-semibold text-emerald-600">
+            <ArrowUpRight :size="14" />
+            12.5%
+          </span>
+        </div>
+        <div class="h-[250px] px-3 pb-4 pt-3 sm:px-5">
           <Line :data="revenueData" :options="revenueOptions" />
         </div>
-      </CardContent>
-    </Card>
+      </Card>
 
-    <div class="grid gap-4 md:grid-cols-2">
-      <Card>
-        <CardHeader>
-          <CardTitle>Recent Activity</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div class="space-y-4">
-            <div class="flex items-start gap-3">
-              <div class="w-2 h-2 bg-primary rounded-full mt-2"></div>
-              <div class="flex-1">
-                <p class="text-sm font-medium">New contact added</p>
-                <p class="text-xs text-muted-foreground">John Doe from Acme Corp</p>
-                <p class="text-xs text-muted-foreground">2 hours ago</p>
+      <Card class="rounded-xl border-slate-200/80 shadow-sm shadow-slate-900/[0.025]">
+        <div class="flex items-start justify-between px-5 pt-5">
+          <div>
+            <h2 class="text-sm font-semibold text-slate-900">Deal pipeline</h2>
+            <p class="mt-1 text-xs text-slate-500">Active opportunities by stage</p>
+          </div>
+          <button class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Deal pipeline options">
+            <MoreHorizontal :size="19" />
+          </button>
+        </div>
+        <div class="px-5 pt-5">
+          <div class="flex items-baseline gap-2">
+            <p class="text-3xl font-bold tracking-tight text-slate-900">$57,000</p>
+            <span class="text-xs text-slate-400">total value</span>
+          </div>
+          <div class="mt-5 space-y-4">
+            <div v-for="stage in pipeline" :key="stage.name">
+              <div class="mb-2 flex items-center justify-between gap-2 text-xs">
+                <span class="font-medium text-slate-600">{{ stage.name }} <span class="text-slate-400">({{ stage.count }})</span></span>
+                <span class="font-semibold text-slate-800">{{ stage.amount }}</span>
               </div>
-            </div>
-            <div class="flex items-start gap-3">
-              <div class="w-2 h-2 bg-primary rounded-full mt-2"></div>
-              <div class="flex-1">
-                <p class="text-sm font-medium">Deal closed</p>
-                <p class="text-xs text-muted-foreground">$45,000 deal with Tech Solutions</p>
-                <p class="text-xs text-muted-foreground">5 hours ago</p>
-              </div>
-            </div>
-            <div class="flex items-start gap-3">
-              <div class="w-2 h-2 bg-primary rounded-full mt-2"></div>
-              <div class="flex-1">
-                <p class="text-sm font-medium">Task completed</p>
-                <p class="text-xs text-muted-foreground">Follow-up call with Jane Smith</p>
-                <p class="text-xs text-muted-foreground">1 day ago</p>
+              <div class="h-1.5 overflow-hidden rounded-full bg-slate-100">
+                <div class="h-full rounded-full" :class="stage.color" :style="{ width: stage.width }"></div>
               </div>
             </div>
           </div>
-        </CardContent>
+          <button class="mt-6 w-full border-t border-slate-100 pt-4 pb-4 text-left text-xs font-semibold text-emerald-700 hover:text-emerald-800">
+            View all deals <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      </Card>
+    </section>
+
+    <section class="grid gap-5 xl:grid-cols-2">
+      <Card class="rounded-xl border-slate-200/80 shadow-sm shadow-slate-900/[0.025]">
+        <div class="flex items-center justify-between px-5 pt-5">
+          <div>
+            <h2 class="text-sm font-semibold text-slate-900">Recent activity</h2>
+            <p class="mt-1 text-xs text-slate-500">Latest updates from your team</p>
+          </div>
+          <button class="text-xs font-semibold text-emerald-700 hover:text-emerald-800">View all</button>
+        </div>
+        <div class="px-5 pb-2 pt-3">
+          <div v-for="(activity, index) in activities" :key="activity.name" class="relative flex gap-3 py-3">
+            <div v-if="index < activities.length - 1" class="absolute left-[17px] top-12 h-[calc(100%-24px)] w-px bg-slate-100"></div>
+            <div class="relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[10px] font-bold" :class="activity.color">
+              {{ activity.initials }}
+            </div>
+            <div class="min-w-0 flex-1 pt-0.5">
+              <p class="text-xs leading-5 text-slate-700">
+                <span class="font-semibold text-slate-900">{{ activity.name }}</span>
+                {{ activity.action }}
+              </p>
+              <p class="truncate text-xs text-slate-500">{{ activity.detail }}</p>
+            </div>
+            <span class="shrink-0 pt-1 text-[10px] text-slate-400">{{ activity.time }}</span>
+          </div>
+        </div>
       </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Upcoming Tasks</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div class="space-y-4">
-            <div class="flex items-center gap-3">
-              <input type="checkbox" class="w-4 h-4 rounded border-input" />
-              <div class="flex-1">
-                <p class="text-sm font-medium">Call with prospect</p>
-                <p class="text-xs text-muted-foreground">Today at 2:00 PM</p>
-              </div>
-            </div>
-            <div class="flex items-center gap-3">
-              <input type="checkbox" class="w-4 h-4 rounded border-input" />
-              <div class="flex-1">
-                <p class="text-sm font-medium">Send proposal</p>
-                <p class="text-xs text-muted-foreground">Tomorrow at 10:00 AM</p>
-              </div>
-            </div>
-            <div class="flex items-center gap-3">
-              <input type="checkbox" class="w-4 h-4 rounded border-input" />
-              <div class="flex-1">
-                <p class="text-sm font-medium">Review contracts</p>
-                <p class="text-xs text-muted-foreground">Friday at 3:00 PM</p>
-              </div>
-            </div>
+      <Card class="rounded-xl border-slate-200/80 shadow-sm shadow-slate-900/[0.025]">
+        <div class="flex items-center justify-between px-5 pt-5">
+          <div>
+            <h2 class="text-sm font-semibold text-slate-900">Upcoming tasks</h2>
+            <p class="mt-1 text-xs text-slate-500">Stay on top of what’s next</p>
           </div>
-        </CardContent>
+          <button class="text-xs font-semibold text-emerald-700 hover:text-emerald-800">See calendar</button>
+        </div>
+        <div class="divide-y divide-slate-100 px-5 pt-3">
+          <label
+            v-for="task in upcomingTasks"
+            :key="task.title"
+            class="flex cursor-pointer items-center gap-3 py-3.5"
+          >
+            <input
+              v-model="task.done"
+              type="checkbox"
+              class="h-4 w-4 rounded border-slate-300 accent-emerald-600 focus:ring-emerald-500"
+            />
+            <div class="min-w-0 flex-1">
+              <p class="truncate text-xs font-medium" :class="task.done ? 'text-slate-400 line-through' : 'text-slate-800'">
+                {{ task.title }}
+              </p>
+              <p class="mt-1 flex items-center gap-1 text-[11px] text-slate-400">
+                <Clock3 :size="12" />
+                {{ task.detail }}
+              </p>
+            </div>
+            <span
+              v-if="task.done"
+              class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-emerald-50 text-emerald-600"
+              aria-label="Completed"
+            >
+              <Check :size="13" />
+            </span>
+          </label>
+        </div>
       </Card>
-    </div>
+    </section>
   </div>
 </template>
