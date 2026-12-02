@@ -27,6 +27,69 @@
   }
 }
 
+.dark {
+  color-scheme: dark;
+  --background: 222 26% 10%;
+  --foreground: 210 20% 93%;
+  --card: 222 24% 13%;
+  --card-foreground: 210 20% 93%;
+  --popover: 222 24% 13%;
+  --popover-foreground: 210 20% 93%;
+  --secondary: 222 20% 18%;
+  --secondary-foreground: 210 20% 93%;
+  --muted: 222 20% 18%;
+  --muted-foreground: 215 14% 66%;
+  --accent: 222 20% 20%;
+  --accent-foreground: 210 20% 93%;
+  --border: 220 16% 24%;
+  --input: 220 16% 24%;
+  --ring: 151 55% 48%;
+}
+
+.dark body {
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+}
+
+.dark [class~="bg-white"],
+.dark [class~="bg-white/90"] {
+  background-color: hsl(var(--card)) !important;
+}
+
+.dark [class~="bg-slate-50"] {
+  background-color: hsl(222 22% 17%) !important;
+}
+
+.dark [class~="bg-slate-100"] {
+  background-color: hsl(222 20% 20%) !important;
+}
+
+.dark [class~="text-slate-900"],
+.dark [class~="text-slate-800"],
+.dark [class~="text-slate-700"] {
+  color: hsl(210 20% 93%) !important;
+}
+
+.dark [class~="text-slate-600"],
+.dark [class~="text-slate-500"],
+.dark [class~="text-slate-400"] {
+  color: hsl(215 14% 66%) !important;
+}
+
+.dark [class~="border-slate-100"],
+.dark [class~="border-slate-200"],
+.dark [class~="border-slate-200/80"] {
+  border-color: hsl(var(--border)) !important;
+}
+
+.dark input:not([type="checkbox"]),
+.dark select,
+.dark textarea {
+  color: hsl(var(--foreground));
+  background-color: hsl(var(--card));
+  border-color: hsl(var(--border));
+}
+
 @layer base {
   * {
     @apply border-border;

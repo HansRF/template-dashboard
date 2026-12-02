@@ -7,6 +7,7 @@ import CardContent from '@/components/ui/CardContent.vue'
 import Button from '@/components/ui/Button.vue'
 import { Download, TrendingUp, TrendingDown } from 'lucide-vue-next'
 import { Line, Doughnut } from 'vue-chartjs'
+import { crmData, downloadCsv } from '@/composables/useCrmStore'
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -97,6 +98,14 @@ const dealStageOptions = computed<ChartOptions<'doughnut'>>(() => ({
     }
   }
 }))
+
+const exportReport = () => {
+  const rows: Array<Array<string | number>> = [
+    ['Deal', 'Company', 'Stage', 'Amount (USD)'],
+    ...crmData.value.deals.map((deal) => [deal.title, deal.company, deal.stage, deal.amount])
+  ]
+  downloadCsv('crm-deals-report.csv', rows)
+}
 </script>
 
 <template>
@@ -106,7 +115,7 @@ const dealStageOptions = computed<ChartOptions<'doughnut'>>(() => ({
         <h1 class="text-xl font-bold tracking-tight">Reports & Analytics</h1>
         <p class="text-muted-foreground">View your performance metrics</p>
       </div>
-      <Button variant="outline" size="sm">
+      <Button variant="outline" size="sm" @click="exportReport">
         <Download class="mr-2 h-4 w-4" />
         Export Report
       </Button>

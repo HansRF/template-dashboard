@@ -31,28 +31,28 @@ import { Heart } from 'lucide-vue-next'
 
       <div class="flex items-center gap-6 text-sm">
         <a 
-          href="#!" 
+          href="https://www.creative-tim.com/about-us"
           rel="noopener noreferrer"
           class="text-muted-foreground hover:text-primary transition-colors"
         >
           Creative Tim
         </a>
         <a 
-          href="#!" 
+          href="https://www.creative-tim.com/about-us"
           rel="noopener noreferrer"
           class="text-muted-foreground hover:text-primary transition-colors"
         >
           About Us
         </a>
         <a 
-          href="#!" 
+          href="https://www.creative-tim.com/blog"
           rel="noopener noreferrer"
           class="text-muted-foreground hover:text-primary transition-colors"
         >
           Blog
         </a>
         <a 
-          href="#!" 
+          href="https://www.creative-tim.com/license"
           rel="noopener noreferrer"
           class="text-muted-foreground hover:text-primary transition-colors"
         >

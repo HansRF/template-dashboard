@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
+import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { RouterView, useRoute } from 'vue-router'
 import Navbar from '@/components/Navbar.vue'
 import Footer from '@/components/Footer.vue'
@@ -16,10 +16,14 @@ import {
   ChevronRight,
   CreditCard
 } from 'lucide-vue-next'
+import { crmSettings } from '@/composables/useCrmStore'
 
 const route = useRoute()
 const sidebarOpen = ref(true)
 const isMobile = ref(false)
+const profileName = computed(() => crmSettings.value.name || 'John Doe')
+const profileInitials = computed(() => profileName.value.split(/\s+/).filter(Boolean).map((part) => part[0]).slice(0, 2).join('').toUpperCase())
+let systemThemeQuery: MediaQueryList | undefined
 
 const navigation = [
   { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
@@ -54,13 +58,28 @@ const closeSidebarOnMobile = () => {
   }
 }
 
+const applySavedAppearance = () => {
+  const isDark = crmSettings.value.theme === 'Dark'
+    || (crmSettings.value.theme === 'System' && Boolean(systemThemeQuery?.matches))
+  document.documentElement.classList.toggle('dark', isDark)
+  document.documentElement.lang = crmSettings.value.language === 'Indonesian' ? 'id' : 'en'
+}
+
+const handleSystemThemeChange = () => {
+  if (crmSettings.value.theme === 'System') applySavedAppearance()
+}
+
 onMounted(() => {
   checkMobile()
+  systemThemeQuery = window.matchMedia('(prefers-color-scheme: dark)')
+  systemThemeQuery.addEventListener('change', handleSystemThemeChange)
+  applySavedAppearance()
   window.addEventListener('resize', checkMobile)
 })
 
 onUnmounted(() => {
   window.removeEventListener('resize', checkMobile)
+  systemThemeQuery?.removeEventListener('change', handleSystemThemeChange)
 })
 </script>
 
@@ -126,11 +145,11 @@ onUnmounted(() => {
         <div class="rounded-xl bg-slate-50 p-3">
           <div class="flex items-center gap-2.5">
             <div class="w-9 h-9 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold">
-              JD
+              {{ profileInitials }}
             </div>
             <div class="min-w-0">
-              <p class="text-xs font-semibold text-slate-800 truncate">John Doe</p>
-              <p class="text-[11px] text-slate-500 truncate">Administrator</p>
+              <p class="text-xs font-semibold text-slate-800 truncate">{{ profileName }}</p>
+              <p class="text-[11px] text-slate-500 truncate">{{ crmSettings.jobTitle || 'Administrator' }}</p>
             </div>
           </div>
         </div>
